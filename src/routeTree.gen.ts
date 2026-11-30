@@ -23,6 +23,7 @@ import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as ArtesaoIdRouteImport } from './routes/artesao.$id'
+import { Route as CursosIndexRouteImport } from './routes/cursos.index'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelCustosRouteImport } from './routes/painel.custos'
 import { Route as PainelEstoqueRouteImport } from './routes/painel.estoque'
@@ -30,6 +31,11 @@ import { Route as PainelMateriaisRouteImport } from './routes/painel.materiais'
 import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
 import { Route as PainelVendasRouteImport } from './routes/painel.vendas'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
+import { Route as TutoriaisIndexRouteImport } from './routes/tutoriais.index'
+import { Route as CursosIdIndexRouteImport } from './routes/cursos.$id.index'
+import { Route as TutoriaisIdIndexRouteImport } from './routes/tutoriais.$id.index'
+import { Route as CursosIdConteudoConteudoIdRouteImport } from './routes/cursos.$id.conteudo.$conteudoId'
+import { Route as TutoriaisIdConteudoConteudoIdRouteImport } from './routes/tutoriais.$id.conteudo.$conteudoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -101,6 +107,11 @@ const ArtesaoIdRoute = ArtesaoIdRouteImport.update({
   path: '/artesao/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CursosIndexRoute = CursosIndexRouteImport.update({
+  id: '/cursos/',
+  path: '/cursos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PainelIndexRoute = PainelIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -136,6 +147,33 @@ const ProdutoIdRoute = ProdutoIdRouteImport.update({
   path: '/produto/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TutoriaisIndexRoute = TutoriaisIndexRouteImport.update({
+  id: '/tutoriais/',
+  path: '/tutoriais/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CursosIdIndexRoute = CursosIdIndexRouteImport.update({
+  id: '/cursos/$id/',
+  path: '/cursos/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TutoriaisIdIndexRoute = TutoriaisIdIndexRouteImport.update({
+  id: '/tutoriais/$id/',
+  path: '/tutoriais/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CursosIdConteudoConteudoIdRoute =
+  CursosIdConteudoConteudoIdRouteImport.update({
+    id: '/cursos/$id/conteudo/$conteudoId',
+    path: '/cursos/$id/conteudo/$conteudoId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const TutoriaisIdConteudoConteudoIdRoute =
+  TutoriaisIdConteudoConteudoIdRouteImport.update({
+    id: '/tutoriais/$id/conteudo/$conteudoId',
+    path: '/tutoriais/$id/conteudo/$conteudoId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -158,7 +196,13 @@ export interface FileRoutesByFullPath {
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/vendas': typeof PainelVendasRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/cursos/': typeof CursosIndexRoute
   '/painel/': typeof PainelIndexRoute
+  '/tutoriais/': typeof TutoriaisIndexRoute
+  '/cursos/$id/': typeof CursosIdIndexRoute
+  '/tutoriais/$id/': typeof TutoriaisIdIndexRoute
+  '/cursos/$id/conteudo/$conteudoId': typeof CursosIdConteudoConteudoIdRoute
+  '/tutoriais/$id/conteudo/$conteudoId': typeof TutoriaisIdConteudoConteudoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -180,7 +224,13 @@ export interface FileRoutesByTo {
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/vendas': typeof PainelVendasRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/cursos': typeof CursosIndexRoute
   '/painel': typeof PainelIndexRoute
+  '/tutoriais': typeof TutoriaisIndexRoute
+  '/cursos/$id': typeof CursosIdIndexRoute
+  '/tutoriais/$id': typeof TutoriaisIdIndexRoute
+  '/cursos/$id/conteudo/$conteudoId': typeof CursosIdConteudoConteudoIdRoute
+  '/tutoriais/$id/conteudo/$conteudoId': typeof TutoriaisIdConteudoConteudoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -204,7 +254,13 @@ export interface FileRoutesById {
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/vendas': typeof PainelVendasRoute
   '/produto/$id': typeof ProdutoIdRoute
+  '/cursos/': typeof CursosIndexRoute
   '/painel/': typeof PainelIndexRoute
+  '/tutoriais/': typeof TutoriaisIndexRoute
+  '/cursos/$id/': typeof CursosIdIndexRoute
+  '/tutoriais/$id/': typeof TutoriaisIdIndexRoute
+  '/cursos/$id/conteudo/$conteudoId': typeof CursosIdConteudoConteudoIdRoute
+  '/tutoriais/$id/conteudo/$conteudoId': typeof TutoriaisIdConteudoConteudoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -229,7 +285,13 @@ export interface FileRouteTypes {
     | '/painel/produtos'
     | '/painel/vendas'
     | '/produto/$id'
+    | '/cursos/'
     | '/painel/'
+    | '/tutoriais/'
+    | '/cursos/$id/'
+    | '/tutoriais/$id/'
+    | '/cursos/$id/conteudo/$conteudoId'
+    | '/tutoriais/$id/conteudo/$conteudoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -251,7 +313,13 @@ export interface FileRouteTypes {
     | '/painel/produtos'
     | '/painel/vendas'
     | '/produto/$id'
+    | '/cursos'
     | '/painel'
+    | '/tutoriais'
+    | '/cursos/$id'
+    | '/tutoriais/$id'
+    | '/cursos/$id/conteudo/$conteudoId'
+    | '/tutoriais/$id/conteudo/$conteudoId'
   id:
     | '__root__'
     | '/'
@@ -274,7 +342,13 @@ export interface FileRouteTypes {
     | '/painel/produtos'
     | '/painel/vendas'
     | '/produto/$id'
+    | '/cursos/'
     | '/painel/'
+    | '/tutoriais/'
+    | '/cursos/$id/'
+    | '/tutoriais/$id/'
+    | '/cursos/$id/conteudo/$conteudoId'
+    | '/tutoriais/$id/conteudo/$conteudoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -293,6 +367,12 @@ export interface RootRouteChildren {
   PerfilRoute: typeof PerfilRoute
   ArtesaoIdRoute: typeof ArtesaoIdRoute
   ProdutoIdRoute: typeof ProdutoIdRoute
+  CursosIndexRoute: typeof CursosIndexRoute
+  TutoriaisIndexRoute: typeof TutoriaisIndexRoute
+  CursosIdIndexRoute: typeof CursosIdIndexRoute
+  TutoriaisIdIndexRoute: typeof TutoriaisIdIndexRoute
+  CursosIdConteudoConteudoIdRoute: typeof CursosIdConteudoConteudoIdRoute
+  TutoriaisIdConteudoConteudoIdRoute: typeof TutoriaisIdConteudoConteudoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -395,6 +475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArtesaoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cursos/': {
+      id: '/cursos/'
+      path: '/cursos'
+      fullPath: '/cursos/'
+      preLoaderRoute: typeof CursosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/painel/': {
       id: '/painel/'
       path: '/'
@@ -444,6 +531,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tutoriais/': {
+      id: '/tutoriais/'
+      path: '/tutoriais'
+      fullPath: '/tutoriais/'
+      preLoaderRoute: typeof TutoriaisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cursos/$id/': {
+      id: '/cursos/$id/'
+      path: '/cursos/$id'
+      fullPath: '/cursos/$id/'
+      preLoaderRoute: typeof CursosIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutoriais/$id/': {
+      id: '/tutoriais/$id/'
+      path: '/tutoriais/$id'
+      fullPath: '/tutoriais/$id/'
+      preLoaderRoute: typeof TutoriaisIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cursos/$id/conteudo/$conteudoId': {
+      id: '/cursos/$id/conteudo/$conteudoId'
+      path: '/cursos/$id/conteudo/$conteudoId'
+      fullPath: '/cursos/$id/conteudo/$conteudoId'
+      preLoaderRoute: typeof CursosIdConteudoConteudoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tutoriais/$id/conteudo/$conteudoId': {
+      id: '/tutoriais/$id/conteudo/$conteudoId'
+      path: '/tutoriais/$id/conteudo/$conteudoId'
+      fullPath: '/tutoriais/$id/conteudo/$conteudoId'
+      preLoaderRoute: typeof TutoriaisIdConteudoConteudoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -484,6 +606,12 @@ const rootRouteChildren: RootRouteChildren = {
   PerfilRoute: PerfilRoute,
   ArtesaoIdRoute: ArtesaoIdRoute,
   ProdutoIdRoute: ProdutoIdRoute,
+  CursosIndexRoute: CursosIndexRoute,
+  TutoriaisIndexRoute: TutoriaisIndexRoute,
+  CursosIdIndexRoute: CursosIdIndexRoute,
+  TutoriaisIdIndexRoute: TutoriaisIdIndexRoute,
+  CursosIdConteudoConteudoIdRoute: CursosIdConteudoConteudoIdRoute,
+  TutoriaisIdConteudoConteudoIdRoute: TutoriaisIdConteudoConteudoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
