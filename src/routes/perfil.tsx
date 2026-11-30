@@ -26,6 +26,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
+import { useCanLearn } from "@/lib/learning";
+import { ProfileLearningBlock } from "@/components/learning/ProfileLearningBlock";
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({
@@ -136,6 +138,7 @@ function getInitials(name?: string | null, email?: string | null) {
 
 function Perfil() {
   const { user, profile, roles, loading, signOut, refresh } = useAuth();
+  const canLearn = useCanLearn();
 
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -1192,6 +1195,13 @@ function Perfil() {
             )}
           </section>
         </div>
+
+        {/* APRENDIZADO */}
+        {canLearn && (
+          <div className="mt-8">
+            <ProfileLearningBlock />
+          </div>
+        )}
       </main>
     </AppShell>
   );

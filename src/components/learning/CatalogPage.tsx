@@ -37,7 +37,13 @@ import {
   detailPath,
 } from "@/components/learning/common";
 
-export function CatalogPage({ kind }: { kind: LearningKind }) {
+export function CatalogPage({
+  kind,
+  initialTab = "meus",
+}: {
+  kind: LearningKind;
+  initialTab?: "meus" | "notas";
+}) {
   const catalog = useCatalog(kind);
   const progress = useCourseProgress();
 
@@ -68,7 +74,7 @@ export function CatalogPage({ kind }: { kind: LearningKind }) {
       <SummaryCard kind={kind} summary={summary} />
 
       {kind === "course" ? (
-        <Tabs defaultValue="meus">
+        <Tabs defaultValue={initialTab}>
           <TabsList>
             <TabsTrigger value="meus">Meus cursos</TabsTrigger>
             <TabsTrigger value="notas">Notas</TabsTrigger>
