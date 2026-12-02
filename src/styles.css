@@ -6,6 +6,8 @@
 
 /*
  * Arte & Cores — design system
+ * Inspirado na xilogravura e no artesanato cearense.
+ * creme / terracota / verde sertão / dourado / preto tinta
  */
 
 @theme inline {
@@ -190,10 +192,63 @@
 }
 
 @utility hairline {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--border) 0 6px,
-    transparent 6px 12px
-  );
+  background-image: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 12px);
   height: 1px;
+}
+
+/* ===================================================================
+   Cursos e Tutoriais — tema do design (tutoriais.pdf)
+   Cores tiradas do PDF; o modo escuro segue a versão escura do PDF.
+   =================================================================== */
+:root {
+  --lp-bg: #eff0e7;
+  --lp-ink: #353a42;
+  --lp-ink-soft: #5b6068;
+  --lp-orange: #d99544;
+  --lp-orange-strong: #c9852f;
+  --lp-on-orange: #ffffff;
+  --lp-peach: #fcc4a3;
+  --lp-yellow: #fff09d;
+  --lp-yellow-strong: #fde36b;
+  --lp-panel: #ffffff;
+  --lp-track: #e2e2e2;
+  --lp-title: #353a42;
+}
+.dark {
+  --lp-bg: #353a42;
+  --lp-title: #eff0e7;
+}
+
+@theme inline {
+  --color-lp-bg: var(--lp-bg);
+  --color-lp-ink: var(--lp-ink);
+  --color-lp-ink-soft: var(--lp-ink-soft);
+  --color-lp-orange: var(--lp-orange);
+  --color-lp-orange-strong: var(--lp-orange-strong);
+  --color-lp-on-orange: var(--lp-on-orange);
+  --color-lp-peach: var(--lp-peach);
+  --color-lp-yellow: var(--lp-yellow);
+  --color-lp-yellow-strong: var(--lp-yellow-strong);
+  --color-lp-panel: var(--lp-panel);
+  --color-lp-track: var(--lp-track);
+  --color-lp-title: var(--lp-title);
+  --font-lp-title: "Permanent Marker", "Fraunces", ui-serif, cursive;
+  --font-lp: "Open Sans", "Karla", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Faixa de largura total, mesmo dentro do container central do AppShell. */
+@utility lp-bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+/* Painel branco com sombra suave (cartão de resumo e painel de conteúdos). */
+@utility lp-panel {
+  background: var(--lp-panel);
+  color: var(--lp-ink);
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px -6px rgb(53 58 66 / 0.25);
+  /* Em painéis com grid, o conteúdo nunca alarga a página. */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }

@@ -1,14 +1,24 @@
-/** Tela de detalhe: /cursos/$id e /tutoriais/$id */
+/**
+ * Tela de detalhe: /cursos/$id e /tutoriais/$id
+ * Visual no padrão do design tutoriais.pdf (painel branco, faixa amarela, laranja).
+ */
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Award, Clock, Lock, MessageSquare } from "lucide-react";
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  Clock,
+  GraduationCap,
+  Lock,
+  MessageSquare,
+} from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import {
   CONTENT_TYPE_LABEL,
   KIND_LABEL,
@@ -36,6 +46,8 @@ import {
   CourseStatusBadge,
   ErrorState,
   ItemStatusIcon,
+  LpBand,
+  LpTitle,
   NotFoundState,
   PageSkeleton,
   PlaceholderBadge,
@@ -43,6 +55,7 @@ import {
   cleanTitle,
   contentPath,
   listPath,
+  lpButton,
 } from "@/components/learning/common";
 
 export function CourseDetailPage({ kind, courseId }: { kind: LearningKind; courseId: string }) {
@@ -90,55 +103,67 @@ function CourseDetail({
   const target = nextContent(course, contentProgress, progress?.last_content_id, unlocked);
 
   return (
-    <div className="grid gap-5">
+    <>
       <Link
         to={listPath(kind)}
-        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-lp-title/80 hover:text-lp-title"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden /> {KIND_LABEL[kind].plural}
       </Link>
 
-      <header className="craft-card grid gap-4 p-5">
+      <LpTitle icon={kind === "course" ? GraduationCap : BookOpen}>
+        {cleanTitle(course.title)}
+      </LpTitle>
+
+      <header className="lp-panel grid gap-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <CourseStatusBadge status={status} />
+          <CourseStatusBadge status={status} kind={kind} />
           <PlaceholderBadge show={course.is_placeholder} />
         </div>
-        <div className="grid gap-2">
-          <h1 className="text-2xl leading-tight">{cleanTitle(course.title)}</h1>
-          {course.description && <p className="text-muted-foreground">{course.description}</p>}
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            {course.duration_minutes > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-4 w-4" aria-hidden /> {formatDuration(course.duration_minutes)}
-              </span>
-            )}
-            <span>
-              {course.modules.length} {course.modules.length === 1 ? "módulo" : "módulos"}
-            </span>
-            {kind === "course" && course.navigation === "sequential" && (
-              <span className="inline-flex items-center gap-1">
-                <Lock className="h-4 w-4" aria-hidden /> Módulos liberados em sequência
-              </span>
-            )}
+        {course.description && <p className="text-lp-ink-soft">{course.description}</p>}
+        <dl className="grid grid-cols-3 gap-3 sm:max-w-lg">
+          <div className="grid justify-items-center gap-0.5 rounded-2xl bg-lp-peach px-2 py-2.5">
+            <dt className="text-[11px]">Duração</dt>
+            <dd className="font-bold">{formatDuration(course.duration_minutes) || "—"}</dd>
+          </div>
+          <div className="grid justify-items-center gap-0.5 rounded-2xl bg-lp-peach px-2 py-2.5">
+            <dt className="text-[11px]">Módulos</dt>
+            <dd className="font-bold">{course.modules.length}</dd>
+          </div>
+          <div className="grid justify-items-center gap-0.5 rounded-2xl bg-lp-peach px-2 py-2.5">
+            <dt className="text-[11px]">Conteúdos</dt>
+            <dd className="font-bold">
+              {course.modules.reduce((s, m) => s + m.contents.length, 0)}
+            </dd>
+          </div>
+        </dl>
+        {kind === "course" && course.navigation === "sequential" && (
+          <p className="inline-flex items-center gap-1.5 text-xs text-lp-ink-soft">
+            <Lock className="h-3.5 w-3.5" aria-hidden /> Os módulos são liberados em sequência.
           </p>
-        </div>
+        )}
         <ProgressBar value={progress?.percent ?? 0} />
         {target && (
-          <Button asChild size="lg" className="h-12 w-full sm:w-fit">
-            <Link to={contentPath(kind)} params={{ id: course.id, conteudoId: target.id }}>
+          <Link
+            to={contentPath(kind)}
+            params={{ id: course.id, conteudoId: target.id }}
+            className={cn(lpButton, "h-12 w-full sm:w-fit")}
+          >
+            <span className="truncate">
               {primaryActionLabel(status, kind)}
-              {status === "in_progress" && `: ${target.title}`}
-            </Link>
-          </Button>
+              {status === "in_progress" && (
+                <span className="font-semibold">{`: ${target.title}`}</span>
+              )}
+            </span>
+          </Link>
         )}
       </header>
 
-      <section className="grid gap-3">
-        <h2 className="section-title">Módulos</h2>
+      <LpBand title="Módulos">
         {course.modules.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <div className="lp-panel p-6 text-sm text-lp-ink-soft">
             Este {KIND_LABEL[kind].singular.toLowerCase()} ainda não tem módulos.
-          </p>
+          </div>
         ) : (
           <Accordion
             type="multiple"
@@ -148,29 +173,30 @@ function CourseDetail({
             {course.modules.map((m) => {
               const mp = mpById.get(m.id);
               const locked = mp ? !mp.unlocked : false;
-              const mStatus: ProgressStatus | undefined =
+              const mStatus: ProgressStatus =
                 mp && mp.total_required > 0 && mp.completed_required === mp.total_required
                   ? "completed"
-                  : mp && mp.completed_required > 0
+                  : (mp && mp.completed_required > 0) ||
+                      m.contents.some((c) => contentProgress.get(c.id))
                     ? "in_progress"
-                    : m.contents.some((c) => contentProgress.get(c.id))
-                      ? "in_progress"
-                      : "pending";
+                    : "pending";
               return (
-                <AccordionItem key={m.id} value={m.id} className="craft-card border-b-0 px-4">
-                  <AccordionTrigger className="gap-3 py-4 text-left hover:no-underline">
+                <AccordionItem key={m.id} value={m.id} className="lp-panel border-b-0 px-4 sm:px-5">
+                  <AccordionTrigger className="gap-3 py-4 text-left font-lp hover:no-underline">
                     <div className="flex flex-1 items-center gap-3">
                       <span
                         className={cn(
-                          "grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-base",
-                          locked ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary",
+                          "grid h-10 w-10 shrink-0 place-items-center rounded-xl font-bold",
+                          locked
+                            ? "bg-lp-track text-lp-ink-soft"
+                            : "bg-lp-orange text-lp-on-orange",
                         )}
                       >
-                        {m.position}
+                        {locked ? <Lock className="h-4 w-4" aria-hidden /> : m.position}
                       </span>
                       <div className="grid flex-1 gap-0.5">
-                        <span className="font-semibold leading-tight">{m.title}</span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="font-lp leading-tight font-bold">{m.title}</span>
+                        <span className="text-xs text-lp-ink-soft">
                           {m.contents.length} {m.contents.length === 1 ? "conteúdo" : "conteúdos"}
                           {m.duration_minutes > 0 && ` · ${formatDuration(m.duration_minutes)}`}
                           {mp && !locked && ` · ${Math.round(mp.percent)}% concluído`}
@@ -181,23 +207,25 @@ function CourseDetail({
                   </AccordionTrigger>
                   <AccordionContent>
                     {m.description && (
-                      <p className="mb-3 text-sm text-muted-foreground">{m.description}</p>
+                      <p className="mb-3 text-sm text-lp-ink-soft">{m.description}</p>
                     )}
                     {locked && (
-                      <p className="mb-3 flex items-center gap-2 rounded-lg bg-muted p-3 text-sm">
+                      <p className="mb-3 flex items-center gap-2 rounded-xl bg-lp-yellow p-3 text-sm">
                         <Lock className="h-4 w-4 shrink-0" aria-hidden />
                         Conclua o módulo anterior para liberar.
                       </p>
                     )}
-                    <ul className="grid gap-1">
+                    <ul className="grid gap-1.5">
                       {m.contents.map((c) => {
                         const p = contentProgress.get(c.id);
                         const row = (
                           <>
-                            <ContentTypeIcon type={c.type} className="text-muted-foreground" />
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lp-peach text-lp-ink">
+                              <ContentTypeIcon type={c.type} />
+                            </span>
                             <span className="grid flex-1 gap-0.5">
-                              <span className="text-sm leading-tight">{c.title}</span>
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-sm leading-tight font-semibold">{c.title}</span>
+                              <span className="text-xs text-lp-ink-soft">
                                 {CONTENT_TYPE_LABEL[c.type]}
                                 {c.duration_seconds > 0 &&
                                   ` · ${formatDuration(0, c.duration_seconds)}`}
@@ -209,14 +237,14 @@ function CourseDetail({
                         return (
                           <li key={c.id}>
                             {locked ? (
-                              <div className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 opacity-60">
+                              <div className="flex min-h-12 items-center gap-3 rounded-xl px-2 py-2 opacity-60">
                                 {row}
                               </div>
                             ) : (
                               <Link
                                 to={contentPath(kind)}
                                 params={{ id: course.id, conteudoId: c.id }}
-                                className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-2 hover:bg-accent"
+                                className="flex min-h-12 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-lp-yellow/60"
                               >
                                 {row}
                               </Link>
@@ -231,15 +259,15 @@ function CourseDetail({
             })}
           </Accordion>
         )}
-      </section>
 
-      {kind === "course" && <AssessmentCard course={course} progress={progress} />}
+        {kind === "course" && <AssessmentCard course={course} progress={progress} />}
+      </LpBand>
 
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 text-sm text-lp-title/80">
         <MessageSquare className="h-4 w-4" aria-hidden />
-        <ComingSoon>Enviar feedback do curso</ComingSoon>
-      </div>
-    </div>
+        <ComingSoon>Enviar feedback do {KIND_LABEL[kind].singular.toLowerCase()}</ComingSoon>
+      </p>
+    </>
   );
 }
 
@@ -257,20 +285,25 @@ function AssessmentCard({
   const ready = !!progress?.completed_at;
 
   return (
-    <section className={cn("craft-card grid gap-3 p-5", !ready && "bg-muted/40")}>
+    <section
+      className={cn(
+        "grid gap-3 rounded-2xl p-5",
+        ready ? "bg-lp-orange text-lp-on-orange" : "lp-panel",
+      )}
+    >
       <div className="flex items-center gap-2">
         {ready ? (
-          <Award className="h-5 w-5 text-gold" aria-hidden />
+          <Award className="h-6 w-6" aria-hidden />
         ) : (
-          <Lock className="h-5 w-5 text-muted-foreground" aria-hidden />
+          <Lock className="h-5 w-5 text-lp-ink-soft" aria-hidden />
         )}
-        <h2 className="section-title">Avaliação final</h2>
+        <h3 className="font-lp text-lg font-bold">Avaliação final</h3>
       </div>
       {!ready ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-lp-ink-soft">
           Conclua todos os módulos para liberar a avaliação.{" "}
           {remaining > 0 && (
-            <strong className="text-foreground">
+            <strong className="text-lp-ink">
               Falta{remaining === 1 ? "" : "m"} {remaining}{" "}
               {remaining === 1 ? "conteúdo" : "conteúdos"}.
             </strong>
@@ -278,24 +311,31 @@ function AssessmentCard({
         </p>
       ) : (
         <>
-          <dl className="grid grid-cols-3 gap-2 text-center text-sm">
-            <div className="rounded-lg bg-muted/60 p-2">
-              <dt className="text-xs text-muted-foreground">Questões</dt>
-              <dd className="font-semibold">{questions.length}</dd>
+          <dl className="grid grid-cols-3 gap-3 text-center text-sm text-lp-ink">
+            <div className="rounded-xl bg-lp-yellow p-2">
+              <dt className="text-[11px]">Questões</dt>
+              <dd className="font-bold">{questions.length}</dd>
             </div>
-            <div className="rounded-lg bg-muted/60 p-2">
-              <dt className="text-xs text-muted-foreground">Nota mínima</dt>
-              <dd className="font-semibold">{formatScore(Number(a.passing_score))}</dd>
+            <div className="rounded-xl bg-lp-yellow p-2">
+              <dt className="text-[11px]">Nota mínima</dt>
+              <dd className="font-bold">{formatScore(Number(a.passing_score))}</dd>
             </div>
-            <div className="rounded-lg bg-muted/60 p-2">
-              <dt className="text-xs text-muted-foreground">Melhor nota</dt>
-              <dd className="font-semibold">{formatScore(progress?.best_score)}</dd>
+            <div className="rounded-xl bg-lp-yellow p-2">
+              <dt className="text-[11px]">Melhor nota</dt>
+              <dd className="font-bold">{formatScore(progress?.best_score)}</dd>
             </div>
           </dl>
-          <Button disabled className="h-11 w-full sm:w-fit">
+          <button
+            type="button"
+            disabled
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-lp-yellow px-6 text-sm font-bold text-lp-orange-strong disabled:opacity-70 sm:w-fit"
+          >
             {progress?.attempts ? "Refazer avaliação" : "Fazer avaliação"}
-          </Button>
-          <ComingSoon>A avaliação será liberada na próxima etapa</ComingSoon>
+          </button>
+          <span className="inline-flex items-center gap-1 text-xs">
+            <Clock className="h-3.5 w-3.5" aria-hidden /> A avaliação será liberada na próxima
+            etapa.
+          </span>
         </>
       )}
     </section>

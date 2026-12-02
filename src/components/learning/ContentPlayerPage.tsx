@@ -43,6 +43,8 @@ import {
   cleanTitle,
   contentPath,
   detailPath,
+  lpButton,
+  lpButtonOutline,
 } from "@/components/learning/common";
 
 const SAVE_EVERY_SECONDS = 10;
@@ -159,7 +161,7 @@ function Player({
               <Link
                 to="/cursos/$id"
                 params={{ id: course.id }}
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-lp-title/80 hover:text-lp-title"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden /> Voltar ao curso
               </Link>
@@ -167,33 +169,39 @@ function Player({
               <Link
                 to="/tutoriais/$id"
                 params={{ id: course.id }}
-                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-lp-title/80 hover:text-lp-title"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden /> Voltar ao tutorial
               </Link>
             )}
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate text-xs text-lp-title/70">
               {cleanTitle(course.title)} · Módulo {mod.position}: {mod.title}
             </p>
           </div>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" size="sm" className="shrink-0 lg:hidden">
+              <Button
+                size="sm"
+                className="shrink-0 rounded-full bg-lp-orange font-bold text-lp-on-orange hover:bg-lp-orange-strong lg:hidden"
+              >
                 <ListTree className="mr-1 h-4 w-4" aria-hidden /> Conteúdos
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[88vw] overflow-y-auto sm:max-w-sm">
+            <SheetContent
+              side="right"
+              className="w-[88vw] overflow-y-auto bg-lp-panel font-lp text-lp-ink sm:max-w-sm"
+            >
               <SheetHeader>
-                <SheetTitle>{cleanTitle(course.title)}</SheetTitle>
+                <SheetTitle className="font-lp font-bold">{cleanTitle(course.title)}</SheetTitle>
               </SheetHeader>
               <div className="mt-4">{outline}</div>
             </SheetContent>
           </Sheet>
         </div>
 
-        <article className="craft-card grid gap-4 p-4 sm:p-6">
+        <article className="lp-panel grid gap-4 p-4 sm:p-6">
           <header className="grid gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-lp-ink-soft">
               <span className="inline-flex items-center gap-1">
                 <ContentTypeIcon type={content.type} /> {CONTENT_TYPE_LABEL[content.type]}
               </span>
@@ -203,14 +211,14 @@ function Player({
               </span>
               <PlaceholderBadge show={course.is_placeholder} />
             </div>
-            <h1 className="text-2xl leading-tight">{content.title}</h1>
+            <h1 className="font-lp text-2xl leading-tight font-bold">{content.title}</h1>
           </header>
 
           {content.type === "video" ? (
             <VideoContent content={content} progress={current} />
           ) : content.type === "checkpoint" ? (
-            <div className="grid gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+            <div className="grid gap-3 rounded-xl border-2 border-dashed border-lp-orange bg-lp-yellow/50 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-lp-orange-strong">
                 Atividade prática
               </p>
               <Markdown>{content.body}</Markdown>
@@ -221,11 +229,11 @@ function Player({
         </article>
 
         {moduleDone && isLastOfModule && (
-          <section className="craft-card flex flex-col gap-3 border-forest/40 bg-forest/10 p-4 sm:flex-row sm:items-center">
-            <PartyPopper className="h-8 w-8 shrink-0 text-forest" aria-hidden />
+          <section className="flex flex-col gap-3 rounded-2xl bg-lp-yellow p-4 text-lp-ink sm:flex-row sm:items-center">
+            <PartyPopper className="h-8 w-8 shrink-0 text-lp-orange-strong" aria-hidden />
             <div className="grid flex-1 gap-1">
-              <h2 className="text-lg">Módulo concluído! 🎉</h2>
-              <p className="text-sm text-muted-foreground">
+              <h2 className="font-lp text-lg font-bold">Módulo concluído! 🎉</h2>
+              <p className="text-sm text-lp-ink-soft">
                 Você terminou “{mod.title}”. <ComingSoon>Avaliar este módulo</ComingSoon>
               </p>
             </div>
@@ -236,26 +244,26 @@ function Player({
         )}
 
         {/* Rodapé de ações */}
-        <div className="grid gap-3 rounded-xl border border-border bg-card p-3 sm:flex sm:items-center sm:justify-between">
+        <div className="lp-panel grid gap-3 p-3 sm:flex sm:items-center sm:justify-between">
           {done ? (
-            <span className="inline-flex h-11 items-center justify-center gap-2 font-semibold text-forest">
+            <span className="inline-flex h-11 items-center justify-center gap-2 font-bold text-emerald-700">
               <CheckCircle2 className="h-5 w-5" aria-hidden /> Concluído
             </span>
           ) : (
-            <Button onClick={markDone} disabled={save.isPending} className="h-11">
+            <Button onClick={markDone} disabled={save.isPending} className={lpButton}>
               <CheckCircle2 className="mr-1 h-4 w-4" aria-hidden />
               {content.type === "checkpoint" ? "Fiz a atividade" : "Marcar como concluído"}
             </Button>
           )}
           <div className="grid grid-cols-2 gap-2 sm:flex">
             {previous ? (
-              <Button asChild variant="outline" className="h-11">
+              <Button asChild variant="ghost" className={lpButtonOutline}>
                 <Link to={contentPath(kind)} params={{ id: course.id, conteudoId: previous.id }}>
                   <ArrowLeft className="mr-1 h-4 w-4" aria-hidden /> Anterior
                 </Link>
               </Button>
             ) : (
-              <Button variant="outline" className="h-11" disabled>
+              <Button variant="ghost" className={lpButtonOutline} disabled>
                 <ArrowLeft className="mr-1 h-4 w-4" aria-hidden /> Anterior
               </Button>
             )}
@@ -268,7 +276,7 @@ function Player({
                 variant="outline"
               />
             ) : (
-              <Button asChild variant="outline" className="h-11">
+              <Button asChild variant="ghost" className={lpButtonOutline}>
                 <Link to={detailPath(kind)} params={{ id: course.id }}>
                   Finalizar <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
                 </Link>
@@ -277,19 +285,19 @@ function Player({
           </div>
         </div>
         {nextLocked && (
-          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <p className="flex items-center gap-2 text-xs text-lp-title/80">
             <Lock className="h-3.5 w-3.5" aria-hidden /> Conclua os conteúdos deste módulo para
             liberar o próximo.
           </p>
         )}
-        <p className="flex items-center gap-2 text-sm">
-          <MessageSquare className="h-4 w-4 text-muted-foreground" aria-hidden />
+        <p className="flex items-center gap-2 text-sm text-lp-title/80">
+          <MessageSquare className="h-4 w-4" aria-hidden />
           <ComingSoon>Enviar feedback ou tirar dúvida sobre este conteúdo</ComingSoon>
         </p>
       </div>
 
-      <aside className="craft-card sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-y-auto p-4 lg:block">
-        <h2 className="mb-3 font-semibold">{cleanTitle(course.title)}</h2>
+      <aside className="lp-panel sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-y-auto p-4 lg:block">
+        <h2 className="mb-3 font-lp font-bold">{cleanTitle(course.title)}</h2>
         {outline}
       </aside>
     </div>
@@ -311,13 +319,13 @@ function NextButton({
 }) {
   if (disabled) {
     return (
-      <Button variant={variant} className="h-11" disabled>
+      <Button variant="ghost" className={variant ? lpButtonOutline : lpButton} disabled>
         <Lock className="mr-1 h-4 w-4" aria-hidden /> Próximo
       </Button>
     );
   }
   return (
-    <Button asChild variant={variant} className="h-11">
+    <Button asChild variant="ghost" className={variant ? lpButtonOutline : lpButton}>
       <Link to={contentPath(kind)} params={{ id: courseId, conteudoId: next.id }}>
         Próximo <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
       </Link>
@@ -343,7 +351,7 @@ function Outline({
         const locked = !unlocked.has(m.id);
         return (
           <div key={m.id} className="grid gap-1">
-            <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-lp-ink-soft">
               {locked && <Lock className="h-3 w-3" aria-hidden />}
               Módulo {m.position} · {m.title}
             </p>
@@ -368,8 +376,8 @@ function Outline({
                         params={{ id: course.id, conteudoId: c.id }}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-10 items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent",
-                          active && "bg-primary/10 font-semibold text-primary",
+                          "flex min-h-10 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-lp-yellow/60",
+                          active && "bg-lp-orange font-bold text-lp-on-orange hover:bg-lp-orange",
                         )}
                       >
                         {inner}
@@ -456,15 +464,15 @@ function VideoContent({
   }, [persist, qc]);
 
   if (url.isLoading)
-    return <div className="aspect-video w-full animate-pulse rounded-xl bg-muted" />;
+    return <div className="aspect-video w-full animate-pulse rounded-xl bg-lp-track" />;
 
   if (!url.data || failed) {
     return (
-      <div className="grid aspect-video w-full place-items-center rounded-xl bg-muted p-6 text-center">
+      <div className="grid aspect-video w-full place-items-center rounded-xl bg-lp-yellow/60 p-6 text-center">
         <div className="grid justify-items-center gap-2">
-          <VideoOff className="h-10 w-10 text-muted-foreground" aria-hidden />
+          <VideoOff className="h-10 w-10 text-lp-orange-strong" aria-hidden />
           <p className="font-semibold">Vídeo ainda não disponível</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
+          <p className="max-w-sm text-sm text-lp-ink-soft">
             O arquivo deste vídeo ainda não foi enviado. Você pode marcar como concluído para
             seguir.
           </p>
