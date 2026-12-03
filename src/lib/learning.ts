@@ -401,6 +401,17 @@ export async function sendFeedback(userId: string, input: FeedbackInput): Promis
 // ---------------------------------------------------------------------------
 // Hooks (React Query)
 // ---------------------------------------------------------------------------
+
+/** Busca o tutorial de boas-vindas somente quando o convite pode ser exibido. */
+export function useOnboardingTutorial(enabled = true) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["learning", "onboarding-tutorial"],
+    enabled: !!user && enabled,
+    queryFn: fetchOnboardingTutorial,
+  });
+}
+
 export function useCatalog(kind?: LearningKind) {
   const { user } = useAuth();
   return useQuery({
