@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type AppRole = "client" | "artisan" | "admin";
 
 export type Profile = {
+  onboarding_status?: "pending" | "postponed" | "skipped" | "completed" | null;
   id: string;
   name: string;
   email: string | null;

@@ -5,3 +5,7 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/check-email/deno.json"
 entrypoint = "./functions/check-email/index.ts"
+
+[functions.arrocha-news-coletor]
+enabled = true
+verify_jwt = false

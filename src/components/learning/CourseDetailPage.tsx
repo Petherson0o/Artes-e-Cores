@@ -167,7 +167,7 @@ function CourseDetail({
         ) : (
           <Accordion
             type="multiple"
-            defaultValue={target ? [target.module_id] : undefined}
+            defaultValue={target ? [target.module_id] : []}
             className="grid gap-3"
           >
             {course.modules.map((m) => {

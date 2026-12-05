@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -282,7 +283,8 @@ function MinhaLoja() {
 
       if (deleteError) throw deleteError;
 
-      const rows = selectedCategoryIds.flatMap((categoryId) => {
+      const rows: Database["public"]["Tables"]["artisan_profile_categories"]["Insert"][] =
+        selectedCategoryIds.flatMap<{ artisan_profile_id: string; category_id: string; subcategory_id: string | null }>((categoryId) => {
         const categorySubcategories = subcategories.filter(
           (subcategory) =>
             subcategory.category_id === categoryId &&

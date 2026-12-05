@@ -35,8 +35,12 @@ export type AssessmentQuestion = Omit<Tables["assessment_questions"]["Row"], "op
 export type AssessmentAttempt = Omit<Tables["assessment_attempts"]["Row"], "result"> & {
   result: AttemptResultItem[];
 };
-export type CourseProgress =
-  Database["public"]["Functions"]["get_course_progress"]["Returns"][number];
+export type CourseProgress = Omit<
+  Database["public"]["Functions"]["get_course_progress"]["Returns"][number],
+  "best_score"
+> & {
+  best_score: number | null;
+};
 export type ModuleProgress =
   Database["public"]["Functions"]["get_module_progress"]["Returns"][number];
 

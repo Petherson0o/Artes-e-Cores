@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
 import { AdminLearningFeedback } from "@/components/learning/AdminLearningFeedback";
+import { AdminNews } from "@/components/news/AdminNews";
 import { formatBRL, formatDate, ORDER_STATUS_LABEL, parseBRLToCents } from "@/lib/format";
 
 export const Route = createFileRoute("/admin")({
@@ -240,6 +241,8 @@ function Admin() {
         </section>
 
         <AdminLearningFeedback />
+
+        <AdminNews />
       </div>
     </AppShell>
   );

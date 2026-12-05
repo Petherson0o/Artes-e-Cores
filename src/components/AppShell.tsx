@@ -19,6 +19,7 @@ import { Logo } from "@/components/Logo";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { ArrochaNewsButton } from "@/components/news/ArrochaNews";
 
 function useCartCount() {
   const { user } = useAuth();
@@ -91,6 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </form>
 
           <nav className="flex shrink-0 items-center gap-1">
+            <ArrochaNewsButton />
             {/* Painel do artesão */}
             {roles.includes("artisan") && (
               <Button
