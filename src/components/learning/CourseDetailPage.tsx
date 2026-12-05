@@ -40,8 +40,8 @@ import {
   type ProgressStatus,
 } from "@/lib/learning";
 import { cn } from "@/lib/utils";
+import { FeedbackDialog } from "@/components/learning/FeedbackDialog";
 import {
-  ComingSoon,
   ContentTypeIcon,
   CourseStatusBadge,
   ErrorState,
@@ -263,10 +263,21 @@ function CourseDetail({
         {kind === "course" && <AssessmentCard course={course} progress={progress} />}
       </LpBand>
 
-      <p className="flex items-center gap-2 text-sm text-lp-title/80">
-        <MessageSquare className="h-4 w-4" aria-hidden />
-        <ComingSoon>Enviar feedback do {KIND_LABEL[kind].singular.toLowerCase()}</ComingSoon>
-      </p>
+      <FeedbackDialog
+        target={{
+          courseId: course.id,
+          label: `${KIND_LABEL[kind].singular} · ${cleanTitle(course.title)}`,
+        }}
+        trigger={
+          <button
+            type="button"
+            className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-lp-title/80 hover:text-lp-title hover:underline"
+          >
+            <MessageSquare className="h-4 w-4" aria-hidden />
+            Enviar feedback do {KIND_LABEL[kind].singular.toLowerCase()}
+          </button>
+        }
+      />
     </>
   );
 }
@@ -325,17 +336,20 @@ function AssessmentCard({
               <dd className="font-bold">{formatScore(progress?.best_score)}</dd>
             </div>
           </dl>
-          <button
-            type="button"
-            disabled
-            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-lp-yellow px-6 text-sm font-bold text-lp-orange-strong disabled:opacity-70 sm:w-fit"
+          <Link
+            to="/cursos/$id/avaliacao"
+            params={{ id: course.id }}
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-lp-yellow px-6 text-sm font-bold text-lp-orange-strong transition-colors hover:bg-lp-yellow-strong sm:w-fit"
           >
             {progress?.attempts ? "Refazer avaliação" : "Fazer avaliação"}
-          </button>
-          <span className="inline-flex items-center gap-1 text-xs">
-            <Clock className="h-3.5 w-3.5" aria-hidden /> A avaliação será liberada na próxima
-            etapa.
-          </span>
+          </Link>
+          {!!progress?.attempts && (
+            <span className="inline-flex items-center gap-1 text-xs">
+              <Clock className="h-3.5 w-3.5" aria-hidden /> {progress.attempts}{" "}
+              {progress.attempts === 1 ? "tentativa feita" : "tentativas feitas"} · vale a maior
+              nota
+            </span>
+          )}
         </>
       )}
     </section>

@@ -44,9 +44,8 @@ export type AttemptResultItem = {
   question_id: string;
   position: number;
   chosen: number | null;
-  correct_index: number;
+  /** Acertou ou não. A alternativa correta não é enviada ao app (decisão da Etapa 6). */
   correct: boolean;
-  explanation: string | null;
   module_id: string | null;
 };
 
@@ -401,17 +400,6 @@ export async function sendFeedback(userId: string, input: FeedbackInput): Promis
 // ---------------------------------------------------------------------------
 // Hooks (React Query)
 // ---------------------------------------------------------------------------
-
-/** Busca o tutorial de boas-vindas somente quando o convite pode ser exibido. */
-export function useOnboardingTutorial(enabled = true) {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ["learning", "onboarding-tutorial"],
-    enabled: !!user && enabled,
-    queryFn: fetchOnboardingTutorial,
-  });
-}
-
 export function useCatalog(kind?: LearningKind) {
   const { user } = useAuth();
   return useQuery({
@@ -531,6 +519,17 @@ export function useSetOnboardingStatus() {
   });
 }
 
+/** Tutorial marcado como tour de boas-vindas (usado pelo convite do 1º login). */
+export function useOnboardingTutorial(enabled = true) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["learning", "onboarding-tutorial"],
+    enabled: !!user && enabled,
+    staleTime: 10 * 60 * 1000,
+    queryFn: fetchOnboardingTutorial,
+  });
+}
+
 /** Mapa avaliação -> curso (para agrupar tentativas por curso na aba "Notas"). */
 export function useAssessmentIndex() {
   const { user } = useAuth();
@@ -573,6 +572,115 @@ export function primaryActionLabel(status: CourseStatus, kind: LearningKind): st
   if (status === "not_started") return kind === "course" ? "Começar" : "Ver";
   if (status === "in_progress") return "Continuar";
   return kind === "course" ? "Revisar" : "Rever";
+}
+
+// ---------------------------------------------------------------------------
+// Avaliação: rascunho das respostas (salvo no navegador até enviar)
+// ---------------------------------------------------------------------------
+const draftKey = (userId: string, assessmentId: string) =>
+  `arte-cores:assessment-draft:${userId}:${assessmentId}`;
+
+export type AssessmentDraft = { answers: Record<string, number>; current: number };
+
+export function loadAssessmentDraft(userId: string, assessmentId: string): AssessmentDraft | null {
+  try {
+    const raw = window.localStorage.getItem(draftKey(userId, assessmentId));
+    if (!raw) return null;
+    const d = JSON.parse(raw) as AssessmentDraft;
+    return d && typeof d === "object" && d.answers ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAssessmentDraft(userId: string, assessmentId: string, draft: AssessmentDraft) {
+  try {
+    window.localStorage.setItem(draftKey(userId, assessmentId), JSON.stringify(draft));
+  } catch {
+    // Sem armazenamento disponível: a prova funciona, só não retoma após fechar a aba.
+  }
+}
+
+export function clearAssessmentDraft(userId: string, assessmentId: string) {
+  try {
+    window.localStorage.removeItem(draftKey(userId, assessmentId));
+  } catch {
+    // ignore
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Feedbacks — área administrativa
+// ---------------------------------------------------------------------------
+export type AdminFeedback = Tables["learning_feedback"]["Row"] & {
+  course_title: string;
+  course_kind: LearningKind | null;
+  module_title: string | null;
+  content_title: string | null;
+  user_name: string | null;
+};
+
+export type AdminFeedbackFilters = {
+  courseId?: string | undefined;
+  category?: FeedbackCategory | undefined;
+  status?: "open" | "resolved" | "all" | undefined;
+};
+
+export async function fetchAdminFeedback(filters: AdminFeedbackFilters): Promise<AdminFeedback[]> {
+  let q = supabase.from("learning_feedback").select("*").order("created_at", { ascending: false }).limit(200);
+  if (filters.courseId) q = q.eq("course_id", filters.courseId);
+  if (filters.category) q = q.eq("category", filters.category);
+  if (filters.status === "open") q = q.eq("resolved", false);
+  if (filters.status === "resolved") q = q.eq("resolved", true);
+  const { data, error } = await q;
+  if (error) throw error;
+  const rows = data ?? [];
+  if (rows.length === 0) return [];
+
+  const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => !!x))];
+  const [courses, modules, contents, people] = await Promise.all([
+    supabase.from("courses").select("id, title, kind").in("id", uniq(rows.map((r) => r.course_id))),
+    uniq(rows.map((r) => r.module_id)).length
+      ? supabase.from("course_modules").select("id, title").in("id", uniq(rows.map((r) => r.module_id)))
+      : Promise.resolve({ data: [] as { id: string; title: string }[], error: null }),
+    uniq(rows.map((r) => r.content_id)).length
+      ? supabase.from("module_contents").select("id, title").in("id", uniq(rows.map((r) => r.content_id)))
+      : Promise.resolve({ data: [] as { id: string; title: string }[], error: null }),
+    supabase.from("profiles").select("id, name").in("id", uniq(rows.map((r) => r.user_id))),
+  ]);
+  const map = <T extends { id: string }>(r: { data: T[] | null }) => new Map((r.data ?? []).map((x) => [x.id, x]));
+  const cm = map(courses);
+  const mm = map(modules);
+  const ctm = map(contents);
+  const pm = map(people);
+  return rows.map((r) => ({
+    ...r,
+    course_title: cm.get(r.course_id)?.title ?? "Curso removido",
+    course_kind: (cm.get(r.course_id)?.kind as LearningKind | undefined) ?? null,
+    module_title: r.module_id ? (mm.get(r.module_id)?.title ?? null) : null,
+    content_title: r.content_id ? (ctm.get(r.content_id)?.title ?? null) : null,
+    user_name: pm.get(r.user_id)?.name ?? null,
+  }));
+}
+
+export function useAdminFeedback(filters: AdminFeedbackFilters, enabled = true) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["learning", "admin-feedback", filters],
+    enabled: !!user && enabled,
+    queryFn: () => fetchAdminFeedback(filters),
+  });
+}
+
+export function useSetFeedbackResolved() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { id: string; resolved: boolean }) => {
+      const { error } = await supabase.from("learning_feedback").update({ resolved: v.resolved }).eq("id", v.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["learning", "admin-feedback"] }),
+  });
 }
 
 /** Cursos/tutoriais são exclusivos de artesão e admin. */

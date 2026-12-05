@@ -31,8 +31,8 @@ import {
   type ModuleContent,
 } from "@/lib/learning";
 import { cn } from "@/lib/utils";
+import { FeedbackDialog } from "@/components/learning/FeedbackDialog";
 import {
-  ComingSoon,
   ContentTypeIcon,
   ErrorState,
   ItemStatusIcon,
@@ -234,7 +234,22 @@ function Player({
             <div className="grid flex-1 gap-1">
               <h2 className="font-lp text-lg font-bold">Módulo concluído! 🎉</h2>
               <p className="text-sm text-lp-ink-soft">
-                Você terminou “{mod.title}”. <ComingSoon>Avaliar este módulo</ComingSoon>
+                Você terminou “{mod.title}”.{" "}
+                <FeedbackDialog
+                  target={{
+                    courseId: course.id,
+                    moduleId: mod.id,
+                    label: `Módulo ${mod.position} · ${mod.title}`,
+                  }}
+                  trigger={
+                    <button
+                      type="button"
+                      className="font-semibold text-lp-orange-strong underline-offset-2 hover:underline"
+                    >
+                      Avaliar este módulo
+                    </button>
+                  }
+                />
               </p>
             </div>
             {next && (
@@ -290,10 +305,23 @@ function Player({
             liberar o próximo.
           </p>
         )}
-        <p className="flex items-center gap-2 text-sm text-lp-title/80">
-          <MessageSquare className="h-4 w-4" aria-hidden />
-          <ComingSoon>Enviar feedback ou tirar dúvida sobre este conteúdo</ComingSoon>
-        </p>
+        <FeedbackDialog
+          target={{
+            courseId: course.id,
+            moduleId: mod.id,
+            contentId: content.id,
+            label: `Conteúdo · ${content.title}`,
+          }}
+          trigger={
+            <button
+              type="button"
+              className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-lp-title/80 hover:text-lp-title hover:underline"
+            >
+              <MessageSquare className="h-4 w-4" aria-hidden />
+              Enviar feedback ou tirar dúvida sobre este conteúdo
+            </button>
+          }
+        />
       </div>
 
       <aside className="lp-panel sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-y-auto p-4 lg:block">

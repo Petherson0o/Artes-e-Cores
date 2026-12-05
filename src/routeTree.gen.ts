@@ -33,6 +33,7 @@ import { Route as PainelVendasRouteImport } from './routes/painel.vendas'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as TutoriaisIndexRouteImport } from './routes/tutoriais.index'
 import { Route as CursosIdIndexRouteImport } from './routes/cursos.$id.index'
+import { Route as CursosIdAvaliacaoRouteImport } from './routes/cursos.$id.avaliacao'
 import { Route as TutoriaisIdIndexRouteImport } from './routes/tutoriais.$id.index'
 import { Route as CursosIdConteudoConteudoIdRouteImport } from './routes/cursos.$id.conteudo.$conteudoId'
 import { Route as TutoriaisIdConteudoConteudoIdRouteImport } from './routes/tutoriais.$id.conteudo.$conteudoId'
@@ -157,6 +158,11 @@ const CursosIdIndexRoute = CursosIdIndexRouteImport.update({
   path: '/cursos/$id/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CursosIdAvaliacaoRoute = CursosIdAvaliacaoRouteImport.update({
+  id: '/cursos/$id/avaliacao',
+  path: '/cursos/$id/avaliacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TutoriaisIdIndexRoute = TutoriaisIdIndexRouteImport.update({
   id: '/tutoriais/$id/',
   path: '/tutoriais/$id/',
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/cursos/': typeof CursosIndexRoute
   '/painel/': typeof PainelIndexRoute
   '/tutoriais/': typeof TutoriaisIndexRoute
+  '/cursos/$id/avaliacao': typeof CursosIdAvaliacaoRoute
   '/cursos/$id/': typeof CursosIdIndexRoute
   '/tutoriais/$id/': typeof TutoriaisIdIndexRoute
   '/cursos/$id/conteudo/$conteudoId': typeof CursosIdConteudoConteudoIdRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/cursos': typeof CursosIndexRoute
   '/painel': typeof PainelIndexRoute
   '/tutoriais': typeof TutoriaisIndexRoute
+  '/cursos/$id/avaliacao': typeof CursosIdAvaliacaoRoute
   '/cursos/$id': typeof CursosIdIndexRoute
   '/tutoriais/$id': typeof TutoriaisIdIndexRoute
   '/cursos/$id/conteudo/$conteudoId': typeof CursosIdConteudoConteudoIdRoute
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/cursos/': typeof CursosIndexRoute
   '/painel/': typeof PainelIndexRoute
   '/tutoriais/': typeof TutoriaisIndexRoute
+  '/cursos/$id/avaliacao': typeof CursosIdAvaliacaoRoute
   '/cursos/$id/': typeof CursosIdIndexRoute
   '/tutoriais/$id/': typeof TutoriaisIdIndexRoute
   '/cursos/$id/conteudo/$conteudoId': typeof CursosIdConteudoConteudoIdRoute
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/cursos/'
     | '/painel/'
     | '/tutoriais/'
+    | '/cursos/$id/avaliacao'
     | '/cursos/$id/'
     | '/tutoriais/$id/'
     | '/cursos/$id/conteudo/$conteudoId'
@@ -316,6 +326,7 @@ export interface FileRouteTypes {
     | '/cursos'
     | '/painel'
     | '/tutoriais'
+    | '/cursos/$id/avaliacao'
     | '/cursos/$id'
     | '/tutoriais/$id'
     | '/cursos/$id/conteudo/$conteudoId'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/cursos/'
     | '/painel/'
     | '/tutoriais/'
+    | '/cursos/$id/avaliacao'
     | '/cursos/$id/'
     | '/tutoriais/$id/'
     | '/cursos/$id/conteudo/$conteudoId'
@@ -369,6 +381,7 @@ export interface RootRouteChildren {
   ProdutoIdRoute: typeof ProdutoIdRoute
   CursosIndexRoute: typeof CursosIndexRoute
   TutoriaisIndexRoute: typeof TutoriaisIndexRoute
+  CursosIdAvaliacaoRoute: typeof CursosIdAvaliacaoRoute
   CursosIdIndexRoute: typeof CursosIdIndexRoute
   TutoriaisIdIndexRoute: typeof TutoriaisIdIndexRoute
   CursosIdConteudoConteudoIdRoute: typeof CursosIdConteudoConteudoIdRoute
@@ -545,6 +558,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CursosIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cursos/$id/avaliacao': {
+      id: '/cursos/$id/avaliacao'
+      path: '/cursos/$id/avaliacao'
+      fullPath: '/cursos/$id/avaliacao'
+      preLoaderRoute: typeof CursosIdAvaliacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tutoriais/$id/': {
       id: '/tutoriais/$id/'
       path: '/tutoriais/$id'
@@ -608,6 +628,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutoIdRoute: ProdutoIdRoute,
   CursosIndexRoute: CursosIndexRoute,
   TutoriaisIndexRoute: TutoriaisIndexRoute,
+  CursosIdAvaliacaoRoute: CursosIdAvaliacaoRoute,
   CursosIdIndexRoute: CursosIdIndexRoute,
   TutoriaisIdIndexRoute: TutoriaisIdIndexRoute,
   CursosIdConteudoConteudoIdRoute: CursosIdConteudoConteudoIdRoute,
